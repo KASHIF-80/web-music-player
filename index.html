@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Player</title>
+
+<style>
+
+body{
+font-family: Arial;
+background: linear-gradient(to right,#141e30,#243b55);
+color:white;
+text-align:center;
+}
+
+.container{
+width:400px;
+margin:auto;
+margin-top:40px;
+background:#1e1e1e;
+padding:20px;
+border-radius:10px;
+box-shadow:0px 0px 10px black;
+}
+
+h2{
+margin-bottom:10px;
+}
+
+input{
+width:90%;
+padding:8px;
+border-radius:5px;
+border:none;
+margin-bottom:10px;
+}
+
+button{
+padding:8px 12px;
+margin:5px;
+border:none;
+border-radius:5px;
+background:#ff9800;
+cursor:pointer;
+}
+
+button:hover{
+background:#ffa733;
+}
+
+ul{
+list-style:none;
+padding:0;
+max-height:200px;
+overflow-y:auto;
+}
+
+li{
+padding:10px;
+background:#2e2e2e;
+margin:5px;
+cursor:pointer;
+border-radius:5px;
+}
+
+li.active{
+background:#ff9800;
+}
+
+.progress{
+width:100%;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎵 Music Player</h2>
+
+<input type="text" id="search" placeholder="Search song">
+
+<br>
+
+<button onclick="filterCategory('All')">All</button>
+<button onclick="filterCategory('Pop')">Pop</button>
+<button onclick="filterCategory('Rock')">Rock</button>
+<button onclick="filterCategory('Sad')">Sad</button>
+
+<ul id="playlist"></ul>
+
+<audio id="player"></audio>
+
+<br>
+
+<input type="range" id="progress" class="progress" value="0">
+
+<br>
+
+<button onclick="prevSong()">⏮</button>
+<button onclick="playSong()">▶</button>
+<button onclick="pauseSong()">⏸</button>
+<button onclick="nextSong()">⏭</button>
+
+<br><br>
+
+Volume:
+<input type="range" min="0" max="1" step="0.1"
+onchange="setVolume(this.value)">
+
+</div>
+
+<script>
+
+let songs = [
+{title:"Song 1",file:"songs/song1.mp3",category:"Pop"},
+{title:"Song 2",file:"songs/song2.mp3",category:"Rock"},
+{title:"Song 3",file:"songs/song3.mp3",category:"Sad"},
+{title:"Song 4",file:"songs/song4.mp3",category:"Pop"},
+{title:"Song 5",file:"songs/song5.mp3",category:"Rock"}
+];
+
+let current = 0;
+let player = document.getElementById("player");
+let playlist = document.getElementById("playlist");
+let progress = document.getElementById("progress");
+
+function loadSongs(list){
+playlist.innerHTML="";
+list.forEach((song,index)=>{
+let li = document.createElement("li");
+li.innerText = song.title + " ("+song.category+")";
+li.onclick = ()=> selectSong(index);
+playlist.appendChild(li);
+});
+}
+
+loadSongs(songs);
+
+function selectSong(index){
+current = index;
+player.src = songs[current].file;
+player.play();
+highlight();
+}
+
+function playSong(){
+player.play();
+}
+
+function pauseSong(){
+player.pause();
+}
+
+function nextSong(){
+current++;
+if(current>=songs.length) current=0;
+selectSong(current);
+}
+
+function prevSong(){
+current--;
+if(current<0) current=songs.length-1;
+selectSong(current);
+}
+
+function setVolume(v){
+player.volume=v;
+}
+
+function highlight(){
+let items = document.querySelectorAll("li");
+items.forEach(i=>i.classList.remove("active"));
+items[current].classList.add("active");
+}
+
+player.ontimeupdate = ()=>{
+progress.value = (player.currentTime / player.duration)*100;
+}
+
+progress.oninput = ()=>{
+player.currentTime = (progress.value/100)*player.duration;
+}
+
+document.getElementById("search").onkeyup = function(){
+let value = this.value.toLowerCase();
+let filtered = songs.filter(s=>s.title.toLowerCase().includes(value));
+loadSongs(filtered);
+}
+
+function filterCategory(cat){
+if(cat=="All"){
+loadSongs(songs);
+return;
+}
+let filtered = songs.filter(s=>s.category==cat);
+loadSongs(filtered);
+}
+
+</script>
+
+</body>
+</html>
